@@ -491,7 +491,7 @@ css+='\n'+String.raw`
 `;
 // iPhone 13 mini: keep the actual chat grid and its composer within the
 // visual viewport. A bounded textarea alone cannot fix an oversized ancestor.
-css+='\n'+String.raw\`
+css+='\n'+String.raw`
 @media(max-width:650px){
  .app.mobile-chat,
  .app.mobile-chat .workspace,
@@ -534,5 +534,5 @@ css+='\n'+String.raw\`
  .app.mobile-chat .top .artaeBrandLogo{width:24px;height:24px;margin-right:3px}
  .app.mobile-chat .top .headerNav{padding-left:8px;padding-right:8px;min-width:34px}
 }
-\`;
+`;
 writeFileSync(cssFile,css);
