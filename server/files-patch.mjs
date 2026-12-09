@@ -23,7 +23,8 @@ const pdfViewerClient=readFileSync('server/pdf-viewer-client.js','utf8');
 const messageMenuClient=readFileSync('server/message-menu-client.js','utf8');
 const focusGuardClient=readFileSync('server/composer-focus-guard.js','utf8');
 const projectsDrawerClient=readFileSync('server/projects-drawer.js','utf8');
-replace('function cp(){',client+'\n'+resizeClient+'\n'+uxClient+'\n'+labelsClient+'\n'+avatarsClient+'\n'+mentionsClient+'\n'+officeClient+'\n'+reliableSend+'\n'+composerClient+'\n'+voiceClient+'\n'+transcriptClient+'\n'+chatFileClient+'\n'+chatMediaClient+'\n'+pdfViewerClient+'\n'+messageMenuClient+'\n'+focusGuardClient+'\n'+projectsDrawerClient+'\nfunction cp(){','client and resize functions');
+const mobileHistoryClient=readFileSync('server/mobile-history.js','utf8');
+replace('function cp(){',client+'\n'+resizeClient+'\n'+uxClient+'\n'+labelsClient+'\n'+avatarsClient+'\n'+mentionsClient+'\n'+officeClient+'\n'+reliableSend+'\n'+composerClient+'\n'+voiceClient+'\n'+transcriptClient+'\n'+chatFileClient+'\n'+chatMediaClient+'\n'+pdfViewerClient+'\n'+messageMenuClient+'\n'+focusGuardClient+'\n'+projectsDrawerClient+'\n'+mobileHistoryClient+'\nfunction cp(){','client and resize functions');
 
  // Capture the version when entering edit mode (not at save time).
 replace("editing={messageId:id,text:m.text,files:","editing={messageId:id,baseEditedAt:m.editedAt??null,text:m.text,files:",'edit baseline');
@@ -61,7 +62,7 @@ replace("data.pins=preferences.pins||[];data.labels=preferences.labels||[];","da
 replace("function labelList(kind,item){return data.labels.filter(l=>l.kind===kind&&l.item===item)}",
         "function labelList(kind,item){return data.labels.filter(l=>l.kind===kind&&l.item===item&&l.project===project)}",'project scoped labels');
 replace("profile:data.profile,pins:data.pins,labels:data.labels","profile:data.profile",'ux patch 2');
-replace("async function beginSync(){try{await syncOverview();syncReady=true;","async function beginSync(){try{await syncOverview();restoreWorkplace();await refreshPins();queueMicrotask(()=>refreshRailFiles());syncReady=true;",'ux patch 3');
+replace("async function beginSync(){try{await syncOverview();syncReady=true;","async function beginSync(){try{await syncOverview();restoreWorkplace();mobileHistoryBootstrap();await refreshPins();queueMicrotask(()=>refreshRailFiles());syncReady=true;",'ux patch 3');
 replace("📌 Закреплено</button>","📌 <span class=\"pinLabel\">Закреплено</span></button>",'ux patch 4');
 replace("${backButton}${pinButton}<div class=\"profileMenuWrap\">","${backButton}${pinButton}<button type=\"button\" class=\"btn small headerNav mobileFilesTop\" data-act=\"filesHome\" title=\"Файлы проекта\" aria-label=\"Файлы проекта\">📁</button><div class=\"profileMenuWrap\">",'ux patch 5');
 replace("<div class=\"app mobile-${view}\">","<div class=\"app mobile-${view}${railCollapsed?' rail-collapsed':''}\">",'ux patch 6');
@@ -146,6 +147,15 @@ app=app.slice(0,actionStart)+readFileSync('server/shared-message-actions.js','ut
 replace("${mine?actionMenu('message:'+m.id,objectActions('message',m.id,c.id,mine)):''}","${actionMenu('message:'+m.id,objectActions('message',m.id,c.id,mine))}","other authors can open message menu");
 replace("if(!isMine(m))return;editing={messageId:id,","if(!m||m.deletedAt)return;editing={messageId:id,","other authors can begin editing");
 replace("if(!isMine(m))return;\n const text=$('editText')","if(!m||m.deletedAt)return;\n const text=$('editText')","other authors can save edits");
+// Track screen transitions in the browser/PWA history instead of relying
+// on a single URL that exits the app when the OS Back button is pressed.
+replace("function switchView(v){if(v!=='chat')stopRealtime();openMenu=null;view=v;render();",
+        "function switchView(v){if(v!=='chat')stopRealtime();openMenu=null;view=v;mobileHistoryRecord();render();",
+        'system back history on screen transition');
+// Keep the in-app Back button consistent with Android's system Back.
+replace("else if(view==='chat')switchView('conversations');else if(view==='conversations')switchView('projects');",
+        "else if(view==='chat'){if(!mobileHistoryBack())switchView('conversations')}else if(view==='conversations'){if(!mobileHistoryBack())switchView('projects')}",
+        'mobile header back uses navigation history');
 replace("function datefmt(t){return new Date(t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}","function datefmt(t){return new Date(t).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})}","display message date with time");
 replace("<div class=\"app mobile-${view}${railCollapsed?' rail-collapsed':''}\">","<div class=\"app mobile-${view}${railCollapsed?' rail-collapsed':''}${projectsDrawerOpen?' projects-drawer-open':''}\">","desktop drawer state");
 replace("<header class=\"top\"><button type=\"button\" class=\"brand brandHome\"","<header class=\"top\"><button type=\"button\" class=\"projectsDrawerToggle\" data-act=\"projectsDrawerToggle\" aria-label=\"Показать проекты\" aria-controls=\"artaeProjectsDrawer\" aria-expanded=\"${projectsDrawerOpen?'true':'false'}\" title=\"Проекты\">☰</button><button type=\"button\" class=\"brand brandHome\"","desktop projects toggle");
