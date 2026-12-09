@@ -122,6 +122,7 @@ await import('../server/unread-patch.mjs');
 await import('../server/pwa-safety-patch.mjs');
 await import('../server/push-patch.mjs');
 await import('../server/navigation-patch.mjs');
+await import('../server/convo-delete-patch.mjs');
 // Reject stale or invalid generated client before publishing.
 const finalClient=readFileSync('public/app.js','utf8');
 new Function(finalClient);
