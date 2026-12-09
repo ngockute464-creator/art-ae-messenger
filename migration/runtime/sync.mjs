@@ -242,6 +242,24 @@ export default async function handler(req) {
       if(!updated)return reply({error:'Беседа уже изменена'},409);
       return reply({convo:convoView(updated)});
     }
+    if(action==='deleteConvo'&&req.method==='POST') {
+      if(!uuid(body.id))return reply({error:'Недопустимый разговор'},400);
+      const deleted=await transaction(async tx=>{
+        const {rows:[row]}=await tx(
+          'UPDATE public.artae_conversations SET deleted_at=$2,updated_at=$2 '+
+          'WHERE id=$1 AND deleted_at IS NULL AND project_id IN '+
+          '(SELECT id FROM public.artae_projects WHERE deleted_at IS NULL) RETURNING id',
+          [body.id,now()]);
+        if(!row)return false;
+        // A removed conversation must no longer appear in shared pins.
+        await tx("DELETE FROM public.artae_pins WHERE scope='convo' AND scope_id=$1",[body.id]);
+        await tx("DELETE FROM public.artae_pins WHERE item_kind='message' AND item_key IN "+
+          "(SELECT id::text FROM public.artae_messages WHERE conversation_id=$1)",[body.id]);
+        return true;
+      });
+      if(!deleted)return reply({error:'Разговор уже удалён или не найден'},404);
+      return reply({ok:true,id:body.id});
+    }
     if(action==='messages'&&req.method==='GET') {
       const since=Number(url.searchParams.get('since')||0);
       return listMessages(url.searchParams.get('convo'),since,url.searchParams.get('paging')==='1',url.searchParams.get('page'));
