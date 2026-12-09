@@ -2,7 +2,7 @@ name: Verify ART-AE VPS release
 
 on:
   push:
-    branches: [netlify-preview, migration/local-postgres, feature/message-counts-read, feature/pwa-safe-autoupdate, feature/web-push, fix/push-controls, fix/service-worker-activation, feature/message-erasure-unlimited-files, feature/mobile-composer-voice-gesture, fix/composer-focus-persistence, feature/chat-media-preview-copy, fix/chat-media-streaming, fix/mobile-media-viewer-layout, fix/mobile-video-byte-ranges, fix/viewer-focus-chat-attachment-deletion, fix/media-copy-single-done, feature/project-files-unified-preview, feature/pdf-scroll-mode, fix/office-pdfjs-inline-preview, feature/office-native-readonly-preview, fix/iphone13mini-composer-overflow]
+    branches: [netlify-preview, migration/local-postgres, feature/message-counts-read, feature/pwa-safe-autoupdate, feature/web-push, fix/push-controls, fix/service-worker-activation, feature/message-erasure-unlimited-files, feature/mobile-composer-voice-gesture, fix/composer-focus-persistence, feature/chat-media-preview-copy, fix/chat-media-streaming, fix/mobile-media-viewer-layout, fix/mobile-video-byte-ranges, fix/viewer-focus-chat-attachment-deletion, fix/media-copy-single-done, feature/project-files-unified-preview, feature/pdf-scroll-mode, fix/office-pdfjs-inline-preview, feature/office-native-readonly-preview, fix/iphone13mini-composer-overflow, fix/mobile-back-history-20261209]
   workflow_dispatch:
 
 permissions:
@@ -43,6 +43,9 @@ jobs:
           node --check public/sw.js
           node --check public/pwa-client.js
           node --check server/pwa-safety-patch.mjs
+          node --check server/navigation-client.js
+          node --check server/navigation-patch.mjs
+          grep -q 'artaeScreenHistory' public/app.js
           node --check server/push-client.js
           node --check server/push-patch.mjs
           node --check public/push-client.js
