@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const app=readFileSync('public/app.js','utf8');
+const client=readFileSync('server/convo-delete-client.js','utf8');
+const backend=readFileSync('migration/runtime/sync.mjs','utf8');
+assert.match(app,/function artaeDeleteConversation\(id\)/);
+assert.match(app,/className='btn small headerNav artaeConvoDelete'/);
+assert.match(app,/data-act="deleteConvo"/);
+assert.match(client,/stopImmediatePropagation/);
+assert.match(client,/await syncApi\('deleteConvo',\{id\}\)/);
+assert.match(client,/if\(!confirm\(/);
+assert.match(client,/data\.convos=data\.convos\.filter/);
+assert.match(backend,/if\(action==='deleteConvo'&&req\.method==='POST'\)/);
+assert.match(backend,/deleted_at=\$2/);
+assert.match(backend,/DELETE FROM public\.artae_pins WHERE scope='convo'/);
+console.log('CONVO_DELETE_OK header=true confirmation=true backend=true pin_cleanup=true');
