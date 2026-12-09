@@ -28,40 +28,10 @@ async function artaeDeleteConversation(id){
 }
 
 
-(function(){
- let queued=false;
- function syncButton(){
-  queued=false;
-  const header=root.querySelector('.top');
-  const existing=root.querySelector('.artaeConvoDelete');
-  if(view!=='chat'||!convo||!header){existing?.remove();return}
-  if(existing&&existing.parentElement===header){
-   existing.dataset.id=convo;return;
-  }
-  existing?.remove();
-  const button=document.createElement('button');
-  button.type='button';
-  button.className='btn small headerNav artaeConvoDelete';
-  button.dataset.act='deleteConvo';
-  button.dataset.id=convo;
-  button.textContent='🗑';
-  button.title='Удалить разговор';
-  button.setAttribute('aria-label','Удалить разговор');
-  const menu=header.querySelector('.profileMenuWrap');
-  if(menu)header.insertBefore(button,menu);else header.append(button);
- }
- function schedule(){
-  if(queued)return;
-  queued=true;
-  queueMicrotask(syncButton);
- }
- root.addEventListener('click',event=>{
-  const button=event.target.closest?.('[data-act="deleteConvo"]');
-  if(!button||!root.contains(button))return;
-  event.preventDefault();
-  event.stopImmediatePropagation();
-  void artaeDeleteConversation(button.dataset.id||convo);
- },true);
- new MutationObserver(schedule).observe(root,{childList:true,subtree:true});
- schedule();
-})();
+root.addEventListener('click',event=>{
+ const button=event.target.closest?.('[data-act="deleteConvo"]');
+ if(!button||!root.contains(button))return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ void artaeDeleteConversation(button.dataset.id||convo);
+},true);
