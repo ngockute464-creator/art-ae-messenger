@@ -489,4 +489,50 @@ css+='\n'+String.raw`
  .app .workspace>.sidebar{transition:none}
 }
 `;
+// iPhone 13 mini: keep the actual chat grid and its composer within the
+// visual viewport. A bounded textarea alone cannot fix an oversized ancestor.
+css+='\n'+String.raw\`
+@media(max-width:650px){
+ .app.mobile-chat,
+ .app.mobile-chat .workspace,
+ .app.mobile-chat .main,
+ .app.mobile-chat .split{
+  box-sizing:border-box;min-width:0;max-width:100%;
+ }
+ .app.mobile-chat .workspace,
+ .app.mobile-chat .main,
+ .app.mobile-chat .split{
+  width:100%;
+ }
+ .app.mobile-chat .compose,
+ .app.mobile-chat .composerBody,
+ .app.mobile-chat .composeLine{
+  box-sizing:border-box;width:100%;max-width:100%;min-width:0;
+ }
+ .app.mobile-chat .composeLine{
+  display:flex;flex-wrap:nowrap;gap:6px;
+ }
+ .app.mobile-chat .composeLine>textarea#draft{
+  box-sizing:border-box;width:0;min-width:0;max-width:none;flex:1 1 0%;
+ }
+ .app.mobile-chat .composeLine>.composerAttach,
+ .app.mobile-chat .composeLine>.voiceMic,
+ .app.mobile-chat .composeLine>.composerSend{
+  box-sizing:border-box;flex:0 0 40px;width:40px;min-width:40px;max-width:40px;
+ }
+ .app.mobile-chat .composeLine>button[hidden]{display:none!important}
+ .app.mobile-chat .top{
+  box-sizing:border-box;width:100%;max-width:100%;min-width:0;
+ }
+ .app.mobile-chat .top .brand{
+  min-width:0;flex-shrink:1;
+ }
+}
+@media(max-width:390px){
+ .app.mobile-chat .top{gap:4px;padding-left:8px;padding-right:8px}
+ .app.mobile-chat .top .brand{font-size:16px}
+ .app.mobile-chat .top .artaeBrandLogo{width:24px;height:24px;margin-right:3px}
+ .app.mobile-chat .top .headerNav{padding-left:8px;padding-right:8px;min-width:34px}
+}
+\`;
 writeFileSync(cssFile,css);
