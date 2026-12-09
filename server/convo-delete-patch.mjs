@@ -7,7 +7,7 @@ const client=readFileSync('server/convo-delete-client.js','utf8');
 // Put the delete button in the header template, not in post-render DOM mutations.
 const headerAnchor='${backButton}${pinButton}';
 if(app.split(headerAnchor).length!==2)throw Error('Convo delete: chat header anchor mismatch');
-const deleteButton=String.raw`\${view==='chat'&&convo?'<button type="button" class="btn small headerNav artaeConvoDelete" data-act="deleteConvo" data-id="'+esc(convo)+'" aria-label="Удалить разговор" title="Удалить разговор">🗑</button>':''}`;
+const deleteButton="${view==='chat'&&convo?'<button type=\"button\" class=\"btn small headerNav artaeConvoDelete\" data-act=\"deleteConvo\" data-id=\"'+esc(convo)+'\" aria-label=\"Удалить разговор\" title=\"Удалить разговор\">🗑</button>':''}";
 app=app.replace(headerAnchor,headerAnchor+deleteButton);
 app=app.replace(anchor,client+'\n'+anchor);
 new Function(app);
