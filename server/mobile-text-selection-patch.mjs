@@ -22,7 +22,7 @@ replaceOnce(
 // Whole-message copy is a distinct action, never used for selecting a fragment.
 replaceOnce(
  "return pinActions+menuEntry('editMessage','✎ Изменить сообщение',",
- "return pinActions+menuEntry('copyMessage','📋 Скопировать текст',`data-id=\"\${id}\"`)+menuEntry('editMessage','✎ Изменить сообщение',",
+ "return pinActions+menuEntry('copyMessage','📋 Скопировать текст',common)+menuEntry('editMessage','✎ Изменить сообщение',",
  'copy action'
 );
 const selectionClient=readFileSync('server/mobile-text-selection-client.js','utf8');
