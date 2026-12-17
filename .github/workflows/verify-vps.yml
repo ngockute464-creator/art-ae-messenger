@@ -2,7 +2,7 @@ name: Verify ART-AE VPS release
 
 on:
   push:
-    branches: [netlify-preview, migration/local-postgres, feature/message-counts-read, feature/pwa-safe-autoupdate, feature/web-push, fix/push-controls, fix/service-worker-activation, feature/message-erasure-unlimited-files, feature/mobile-composer-voice-gesture, fix/composer-focus-persistence, feature/chat-media-preview-copy, fix/chat-media-streaming, fix/mobile-media-viewer-layout, fix/mobile-video-byte-ranges, fix/viewer-focus-chat-attachment-deletion, fix/media-copy-single-done, feature/project-files-unified-preview, feature/pdf-scroll-mode, fix/office-pdfjs-inline-preview, feature/office-native-readonly-preview, fix/iphone13mini-composer-overflow, fix/mobile-back-history-20261209, fix/delete-conversation-20261209, fix/convo-delete-header-20261209, fix/mobile-text-selection-0432, fix/native-selection-only-0433]
+    branches: [netlify-preview, migration/local-postgres, feature/message-counts-read, feature/pwa-safe-autoupdate, feature/web-push, fix/push-controls, fix/service-worker-activation, feature/message-erasure-unlimited-files, feature/mobile-composer-voice-gesture, fix/composer-focus-persistence, feature/chat-media-preview-copy, fix/chat-media-streaming, fix/mobile-media-viewer-layout, fix/mobile-video-byte-ranges, fix/viewer-focus-chat-attachment-deletion, fix/media-copy-single-done, feature/project-files-unified-preview, feature/pdf-scroll-mode, fix/office-pdfjs-inline-preview, feature/office-native-readonly-preview, fix/iphone13mini-composer-overflow, fix/mobile-back-history-20261209, fix/delete-conversation-20261209, fix/convo-delete-header-20261209, fix/mobile-text-selection-0432, fix/native-selection-only-0433, fix/mobile-composer-grid-0434]
   workflow_dispatch:
 
 permissions:
@@ -78,6 +78,9 @@ jobs:
           node migration/tests/test-mobile-composer-interactions.mjs
           node migration/tests/test-ios-composer-width.mjs
           node migration/tests/test-iphone-mini-overflow.mjs
+          node --check server/composer-layout-client.js
+          node --check server/composer-layout-patch.mjs
+          node --check migration/tests/test-composer-browser.mjs
           node migration/tests/test-ios-voice-recorder.mjs
           node migration/tests/test-composer-focus.mjs
           node migration/tests/test-chat-media.mjs
@@ -138,6 +141,14 @@ jobs:
             test -f "netlify/functions/$module.mjs"
             node --check "netlify/functions/$module.mjs"
           done
+
+      - name: Measure mobile composer in Chromium and WebKit
+        run: |
+          set -euo pipefail
+          prefix="$RUNNER_TEMP/artae-browser-tests"
+          npm install --prefix "$prefix" --no-save --package-lock=false playwright@1.56.1
+          "$prefix/node_modules/.bin/playwright" install --with-deps chromium webkit
+          ARTAE_PLAYWRIGHT_MODULE="$prefix/node_modules/playwright/index.mjs" node migration/tests/test-composer-browser.mjs
 
       - name: Check pinned Web Push transport with Node 24
         run: |
