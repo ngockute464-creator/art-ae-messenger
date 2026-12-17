@@ -18,8 +18,11 @@ function composerRefresh(){
  if(mic)mic.hidden=!!hasText&&!hold;
  if(send)send.hidden=!hasText||!!hold;
  // Only alter the input itself; replacing the composer would lose mobile focus.
+ if(typeof composerResizeField==='function')composerResizeField(field);
+ else{
  field.style.height='40px';
  field.style.height=Math.min(128,Math.max(40,field.scrollHeight))+'px';
+ }
  if(typeof voicePaintHold==='function')voicePaintHold();
 }
 root.addEventListener('input',event=>{
