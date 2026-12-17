@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-import {chromium,webkit} from 'playwright';
+const {chromium,webkit}=await import(process.env.ARTAE_PLAYWRIGHT_MODULE||'playwright');
 const app=readFileSync('public/app.js','utf8');
 const css=readFileSync('public/styles.css','utf8')+'\n'+readFileSync('public/auth.css','utf8');
 function section(start,end){
