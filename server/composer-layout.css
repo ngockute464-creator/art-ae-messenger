@@ -1,0 +1,59 @@
+/* Final composer geometry: no reliance on a native textarea resize corner. */
+.app .compose{max-height:min(65%,390px);box-sizing:border-box}
+.app .composerBody,.app .composeLine,.app .chat{
+ min-width:0;max-width:100%;box-sizing:border-box;
+}
+.app .composeLine>textarea#draft{
+ box-sizing:border-box;max-height:none;resize:none;min-width:0;
+ align-self:stretch;
+}
+.app .composerResize{
+ display:flex;align-items:center;justify-content:center;
+ width:100%;height:24px;padding:0;margin:-3px 0 4px;
+ border:0;background:transparent;color:#738399;cursor:ns-resize;
+ touch-action:none;user-select:none;-webkit-user-select:none;
+ -webkit-touch-callout:none;flex:none;
+}
+.app .composerResize svg{width:24px;height:20px;pointer-events:none}
+.app .composerResize[aria-expanded="true"] svg{transform:rotate(180deg)}
+.app .composerResize:focus-visible{outline:2px solid #2869dc;outline-offset:-2px;border-radius:4px}
+.app .composerBody:has(.composeLine.voice-holding) .composerResize{visibility:hidden}
+@media(max-width:650px){
+ .app.mobile-chat .workspace,.app.mobile-chat .main,.app.mobile-chat .split,.app.mobile-chat .chat{
+  box-sizing:border-box;width:100%;max-width:100%;min-width:0;
+ }
+ .app.mobile-chat .compose{
+  box-sizing:border-box;width:100%;min-width:0;max-width:100%;
+  max-height:min(65%,390px);
+  padding-left:max(10px,env(safe-area-inset-left,0px));
+  padding-right:max(10px,env(safe-area-inset-right,0px));
+ }
+ .app.mobile-chat .composerBody,.app.mobile-chat .composeLine{
+  box-sizing:border-box;width:100%;max-width:100%;min-width:0;
+ }
+ .app.mobile-chat .composeLine{
+  display:grid;grid-template-columns:minmax(0,1fr) 40px 40px;
+  align-items:end;column-gap:6px;row-gap:0;
+ }
+ .app.mobile-chat .composeLine>textarea#draft{
+  grid-column:1;grid-row:1;width:100%;max-width:100%;min-width:0;
+  box-sizing:border-box;font:16px/20px Arial,Helvetica,sans-serif;
+  max-height:none;min-height:40px;resize:none;align-self:stretch;
+ }
+ .app.mobile-chat .composeLine>.composerAttach{grid-column:2;grid-row:1}
+ .app.mobile-chat .composeLine>.voiceMic,.app.mobile-chat .composeLine>.composerSend{grid-column:3;grid-row:1}
+ .app.mobile-chat .composeLine>.composerAttach,
+ .app.mobile-chat .composeLine>.voiceMic,
+ .app.mobile-chat .composeLine>.composerSend{
+  box-sizing:border-box;width:40px;min-width:40px;max-width:40px;height:40px;
+ }
+ .app.mobile-chat .composeLine>button[hidden],.app.mobile-chat .composeLine>.voiceHoldStatus[hidden]{display:none!important}
+ .app.mobile-chat .composeLine.voice-holding>.voiceHoldStatus{grid-column:1/3;grid-row:1;min-width:0}
+ /* Use the actual visible rectangle when the editor has focus, including Safari keyboard/zoom offsets.
+    Do not disable browser pinch zoom or alter the viewport meta tag. */
+ html.artae-composer-viewport .app.mobile-chat{
+  left:var(--ts-viewport-left,0px);
+  width:min(100%,var(--ts-viewport-width,100%));
+  max-width:var(--ts-viewport-width,100%);
+ }
+}
