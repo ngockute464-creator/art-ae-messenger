@@ -125,6 +125,7 @@ await import('../server/navigation-patch.mjs');
 await import('../server/convo-delete-patch.mjs');
 await import('../server/mobile-text-selection-patch.mjs');
 await import('../server/native-selection-only-patch.mjs');
+await import('../server/composer-layout-patch.mjs');
 // Reject stale or invalid generated client before publishing.
 const finalClient=readFileSync('public/app.js','utf8');
 new Function(finalClient);
