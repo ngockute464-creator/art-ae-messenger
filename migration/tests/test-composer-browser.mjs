@@ -75,7 +75,7 @@ for(const [name,engine] of [['WebKit',webkit],['Chromium',chromium]]){
    await page.waitForFunction(()=>parseFloat(document.querySelector('#draft').style.height)<220);
    await geometry('.composerSend','reduced viewport');
    await page.setViewportSize({width,height:812});
-   await page.waitForFunction(()=>parseFloat(document.querySelector('#draft').style.height)>=expanded-1);
+   await page.waitForFunction(expected=>parseFloat(document.querySelector('#draft').style.height)>=expected-1,expanded);
    await handle.tap();
    await page.waitForFunction(()=>document.querySelector('[data-composer-resize]').getAttribute('aria-expanded')==='false');
    assert.ok(await field.evaluate(el=>el.getBoundingClientRect().height)<=compact+1,'Collapse returns to automatic height');
