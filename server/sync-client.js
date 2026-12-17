@@ -34,6 +34,11 @@ async function syncMessages(force=false){
   data.messages=data.messages.filter(m=>m.convo!==id).concat([...rows.values()]);
   lastMessageCursor[id]=finalCursor;
   if(convo===id&&view==='chat'&&!editing&&!modal&&!openMenu&&JSON.stringify(data.messages.filter(m=>m.convo===id))!==oldSnapshot){
+   // Keep the text nodes alive while the user adjusts selection handles.
+   if(typeof artaeSelectionInMessages==='function'&&artaeSelectionInMessages()){
+    artaePendingSelectionRender=true;
+    return;
+   }
    const list=$('msgscroll');
    if(list&&list.dataset.convo===id){
     const atBottom=list.scrollHeight-list.scrollTop-list.clientHeight<90,scroll=list.scrollTop;
