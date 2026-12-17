@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const app=readFileSync('public/app.js','utf8');
+const css=readFileSync('public/styles.css','utf8');
+const sync=readFileSync('server/sync-client.js','utf8');
+assert.match(app,/Native long-press selects message text/);
+assert.doesNotMatch(app,/holdTimer=setTimeout\(\(\)=>\{const button=/);
+assert.match(app,/if\(btn&&!e\.target\.closest\?\.\('\.msgtext'\)\)/);
+assert.match(app,/menuEntry\('copyMessage','📋 Скопировать текст',common\)/);
+assert.match(app,/function artaeCopyMessage\(id\)/);
+assert.match(app,/void artaeCopyMessage\(button\.dataset\.id\)/);
+assert.match(css,/-webkit-user-select:text!important/);
+assert.match(css,/-webkit-touch-callout:default/);
+assert.match(sync,/artaeSelectionInMessages\(\)/);
+assert.match(sync,/artaePendingSelectionRender=true/);
+assert.match(app,/addEventListener\('selectionchange'/);
+console.log('MOBILE_SELECTION_OK native_select=true menu_copy=true sync_guard=true');
