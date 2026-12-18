@@ -19,7 +19,9 @@ function composerResizeField(field,followCaret=false){
  // Measure without the scrollbar or any previous inline height.
  field.style.overflowY='hidden';
  field.style.height='40px';
- const natural=Math.max(40,Math.ceil(field.scrollHeight+borders));
+ // WebKit includes placeholder geometry in scrollHeight for an empty textarea.
+ // A placeholder is not draft content; an empty editor is always one row.
+ const natural=field.value.length?Math.max(40,Math.ceil(field.scrollHeight+borders)):40;
  const target=Math.min(natural,composerHeightLimit(field,style,borders));
  field.style.height=target+'px';
  field.style.overflowY=natural>target?'auto':'hidden';
