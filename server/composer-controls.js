@@ -8,7 +8,7 @@ function composerHasSendableText(useCurrentField=false){
   (typeof chatDraftItems==='function'&&chatDraftItems().length>0)||
   (Array.isArray(draft?.files)&&draft.files.length>0);
 }
-function composerRefresh(){
+function composerRefresh(followCaret=false){
  const field=root.querySelector('#draft');
  const line=field?.closest('.composeLine');
  if(!line)return;
@@ -18,7 +18,7 @@ function composerRefresh(){
  if(mic)mic.hidden=!!hasText&&!hold;
  if(send)send.hidden=!hasText||!!hold;
  // Only alter the input itself; replacing the composer would lose mobile focus.
- if(typeof composerResizeField==='function')composerResizeField(field);
+ if(typeof composerResizeField==='function')composerResizeField(field,followCaret);
  else{
  field.style.height='40px';
  field.style.height=Math.min(128,Math.max(40,field.scrollHeight))+'px';
@@ -26,7 +26,7 @@ function composerRefresh(){
  if(typeof voicePaintHold==='function')voicePaintHold();
 }
 root.addEventListener('input',event=>{
- if(event.target?.id==='draft')composerRefresh();
+ if(event.target?.id==='draft')composerRefresh(true);
 },true);
 root.addEventListener('focusin',event=>{
  if(event.target?.id==='draft')composerRefresh();

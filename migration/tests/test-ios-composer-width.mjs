@@ -8,6 +8,7 @@ assert.match(layout,/grid-template-columns:minmax\(0,1fr\) 40px 40px/);
 assert.match(layout,/font:16px\/20px/);
 assert.match(layout,/grid-column:3;grid-row:1/);
 assert.match(layout,/html\.artae-composer-viewport/);
-assert.ok(app.includes('data-composer-resize'));
+assert.ok(!app.includes('data-composer-resize'));
+assert.ok(app.includes('id="draft" rows="1"'));
 assert.ok(app.includes('--ts-viewport-width')&&app.includes('--ts-viewport-left'));
 console.log('IOS_COMPOSER_WIDTH_OK final_grid=true font_16=true viewport_width=true');
